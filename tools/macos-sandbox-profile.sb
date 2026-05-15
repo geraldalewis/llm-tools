@@ -41,8 +41,10 @@
   (require-all
     (regex #"^/dev/ttys[0-9]+")
     (extension "com.apple.sandbox.pty")))
-;; PTYs created before entering seatbelt may lack the extension
-(allow file-ioctl (regex #"^/dev/ttys[0-9]+"))
+;; PTYs created before entering seatbelt may lack the extension; macos-sandbox.sh
+;; appends a literal rule for the current controlling terminal when available.
+;; /dev/tty is the controlling terminal device; TUI apps open it directly.
+(allow file-read* file-write* (literal "/dev/tty"))
 
 ;; ==============================================================================
 ;; Sysctls
@@ -92,7 +94,10 @@
   (sysctl-name-prefix "hw.perflevel")
   (sysctl-name-prefix "kern.proc.pgrp.")
   (sysctl-name-prefix "kern.proc.pid.")
-  (sysctl-name-prefix "net.routetable."))
+  (sysctl-name-prefix "net.routetable.")
+  ;; Node.js reads these at startup on macOS 15+
+  (sysctl-name "machdep.cpu.brand_string")
+  (sysctl-name "security.mac.lockdown_mode_state"))
 
 ;; Misclassified as write — Java reads CPU info via buffer passed to sysctl
 (allow sysctl-write

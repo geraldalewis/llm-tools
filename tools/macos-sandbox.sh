@@ -33,6 +33,12 @@ SANDBOX_PARAMS=()
 PROJECT_DIR="$(pwd)"
 SANDBOX_PARAMS+=("-DPROJECT_DIR=$PROJECT_DIR")
 
+TTY_PATH="$(tty 2>/dev/null || true)"
+if [[ -n "$TTY_PATH" && "$TTY_PATH" != "not a tty" && -e "$TTY_PATH" ]]; then
+  SANDBOX_PARAMS+=("-DTTY_PATH=$TTY_PATH")
+  PROFILE_CONTENT+=$'\n(allow file-read* file-write* file-ioctl (literal (param "TTY_PATH")))'
+fi
+
 # Canonicalize to resolve /var -> /private/var symlink on macOS
 WORK_DIR_CANONICAL="$(cd "$WORK_DIR" && pwd -P)"
 SANDBOX_PARAMS+=("-DWORK_DIR=$WORK_DIR_CANONICAL")
@@ -95,6 +101,26 @@ for i in "${!HOME_TRAVERSE_PATHS[@]}"; do
   SANDBOX_PARAMS+=("-D$PARAM_NAME=$p")
 done
 [[ -n "$HOME_TRAVERSE_RULES" ]] && PROFILE_CONTENT+=$'\n(allow file-read*\n'"$HOME_TRAVERSE_RULES"')'
+
+# Metadata-only traversal literals for directories between HOME and PROJECT_DIR.
+# macOS path resolution stats each component; without these the kernel returns
+# EPERM on any path that passes through an unallowed intermediate directory.
+PROJECT_TRAVERSE_PATHS=()
+_pt_dir="$(dirname "$PROJECT_DIR")"
+while [[ "$_pt_dir" != "/" && "$_pt_dir" != "$HOME" ]]; do
+  PROJECT_TRAVERSE_PATHS+=("$_pt_dir")
+  _pt_dir="$(dirname "$_pt_dir")"
+done
+unset _pt_dir
+PROJECT_TRAVERSE_RULES=""
+for i in "${!PROJECT_TRAVERSE_PATHS[@]}"; do
+  p="${PROJECT_TRAVERSE_PATHS[$i]}"
+  [[ -e "$p" ]] || continue
+  PARAM_NAME="PROJECT_TRAVERSE_$i"
+  PROJECT_TRAVERSE_RULES+="  (literal (param \"$PARAM_NAME\"))"$'\n'
+  SANDBOX_PARAMS+=("-D$PARAM_NAME=$p")
+done
+[[ -n "$PROJECT_TRAVERSE_RULES" ]] && PROFILE_CONTENT+=$'\n(allow file-read-metadata\n'"$PROJECT_TRAVERSE_RULES"')'
 
 SANDBOX_RW_RULES=""
 for i in "${!SANDBOX_MOUNTS_RW[@]}"; do
