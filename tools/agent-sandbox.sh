@@ -37,7 +37,7 @@ PLATFORM="$(uname -s)"
 
 if [[ "$PLATFORM" == "Darwin" ]]; then
   # macOS: use sandbox-exec
-  source "$(dirname "${BASH_SOURCE[0]}")/macos-sandbox.sh"
+  source "${TOOLS_DIR:-$(dirname "$0")}/macos-sandbox.sh"
   exit $?
 elif [[ "$PLATFORM" != "Linux" ]]; then
   # Unsupported platform: run command directly without sandboxing
