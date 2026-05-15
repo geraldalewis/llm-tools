@@ -184,7 +184,13 @@ echo "------------------------------"
 SANDBOX_SCRIPT="$(dirname "$0")/agent-sandbox.sh"
 debug "Sandbox script path: $SANDBOX_SCRIPT"
 
-if [[ -f "$SANDBOX_SCRIPT" ]] && [[ -w "$SANDBOX_SCRIPT" ]]; then
+if [[ ! -f "$SANDBOX_SCRIPT" ]]; then
+  debug "Sandbox script not found"
+  echo "⚠️  Sandbox script not found: $SANDBOX_SCRIPT"
+elif [[ ! -w "$SANDBOX_SCRIPT" ]]; then
+  debug "Sandbox script not writable - skipping in-place patch"
+  echo "ℹ️  Sandbox script not writable, skipping in-place patch: $SANDBOX_SCRIPT"
+else
   debug "Sandbox script exists and is writable"
   # Check if agent SSH keys are already mounted
   if ! grep -q "agent-gitlab" "$SANDBOX_SCRIPT"; then
@@ -221,9 +227,6 @@ fi\
     debug "Sandbox script already configured"
     echo "✓ Sandbox already configured for agent keys"
   fi
-else
-  debug "Sandbox script not found"
-  echo "⚠️  Sandbox script not found: $SANDBOX_SCRIPT"
 fi
 debug "Sandbox configuration complete"
 echo ""
