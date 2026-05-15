@@ -30,8 +30,7 @@ This guide explains how to set up SSH keys for agents to push/pull from git repo
 
 This script will:
 
-1. Generate three SSH keys (if they don't exist):
-   - `~/.ssh/agent-github` (for GitHub repositories)
+1. Generate two SSH keys (if they don't exist):
    - `~/.ssh/agent-gitlab` (for GitLab repositories)
    - `~/.ssh/agent-gitea` (for Gitea repositories)
 
@@ -46,21 +45,6 @@ This script will:
 ### 2. Add Deploy Key to Repository
 
 The script will show you the public key and provide platform-specific instructions.
-
-**GitHub:**
-
-```bash
-# Manual
-1. Go to: https://github.com/owner/repo/settings/keys
-2. Click "Add deploy key"
-3. Title: LLM Agent
-4. Key: (paste public key from setup script output)
-5. ☑ Allow write access
-6. Click "Add key"
-
-# Or use GitHub CLI
-gh repo deploy-key add ~/.ssh/agent-github.pub --title "LLM Agent" --allow-write
-```
 
 **GitLab:**
 
@@ -102,8 +86,8 @@ When git connects to a remote, SSH uses `~/.ssh/config` to determine which key t
 
 ```ssh
 # ~/.ssh/config.agent
-Host github.com
-  IdentityFile ~/.ssh/agent-github
+Host gitlab.com
+  IdentityFile ~/.ssh/agent-gitlab
   IdentitiesOnly yes
 ```
 
@@ -114,7 +98,6 @@ Host github.com
 
 The `agent-sandbox.sh` script bind mounts:
 
-- `~/.ssh/agent-github` (read-only)
 - `~/.ssh/agent-gitlab` (read-only)
 - `~/.ssh/agent-gitea` (read-only)
 - `~/.ssh/config.agent` → mounted AS `~/.ssh/config` (replaces your personal config)

@@ -96,7 +96,6 @@ if [[ "${AGENT_SANDBOX_SSH:-false}" == "true" ]]; then
 else
   [[ -f "$HOME/.ssh/known_hosts" ]]     && SANDBOX_MOUNTS_RO+=("$HOME/.ssh/known_hosts")
   [[ -f "$HOME/.ssh/config.agent" ]]    && SANDBOX_MOUNTS_RO+=("$HOME/.ssh/config.agent")
-  [[ -f "$HOME/.ssh/agent-github" ]]    && SANDBOX_MOUNTS_RO+=("$HOME/.ssh/agent-github" "$HOME/.ssh/agent-github.pub")
   [[ -f "$HOME/.ssh/agent-gitlab" ]]    && SANDBOX_MOUNTS_RO+=("$HOME/.ssh/agent-gitlab" "$HOME/.ssh/agent-gitlab.pub")
   [[ -f "$HOME/.ssh/agent-gitea" ]]     && SANDBOX_MOUNTS_RO+=("$HOME/.ssh/agent-gitea" "$HOME/.ssh/agent-gitea.pub")
 fi
